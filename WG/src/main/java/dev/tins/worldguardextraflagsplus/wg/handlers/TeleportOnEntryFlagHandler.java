@@ -82,8 +82,14 @@ public class TeleportOnEntryFlagHandler extends FlagValueChangeHandler<Location>
 				return;
 			}
 			
+			// teleportAsync: LocalPlayer#setLocation calls the synchronous Player#teleport, which Folia/Canvas rejects
+			// on region threads ("Must use teleportAsync while in region threading").
+			org.bukkit.Location target = com.sk89q.worldedit.bukkit.BukkitAdapter.adapt(value);
 			WorldGuardUtils.getScheduler().runAtEntity(bukkitPlayer, task -> {
-				player.setLocation(value);
+				if (bukkitPlayer.isOnline())
+				{
+					bukkitPlayer.teleportAsync(target);
+				}
 			});
 		}
 	}
